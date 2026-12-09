@@ -14,8 +14,11 @@ const int ledcResolution = 10; // 0-1023
 int leftDuty = 0;
 int rightDuty = 0;
 
-int[2] LEFT_MOTOR_STATE = {1,1};
-int[2] RIGHT_MOTOR_STATE = {1,1};
+int LEFT_MOTOR_STATE[2] = {1,1};
+int RIGHT_MOTOR_STATE[2] = {1,1};
+
+size_t bufferSize = 128;
+uint8_t rxbuffer[bufferSize];
 
 void setup() {
   // for the motors use ledcWrite
@@ -32,10 +35,15 @@ void setup() {
   pinMode(RIGHT_MOTOR_A_PIN, OUTPUT);
   pinMode(RIGHT_MOTOR_B_PIN, OUTPUT);
   setMotorState();
+
 }
 
 void loop() {
-
+  if (Serial.available() > 0) {
+    bufferSize = int(Serial.read());
+    size_t bytesRead = Serial.readBytes(rxBuffer[bufferSize], min((size_t)Serial.available(), bufferSize));
+    Serial.println("Bytes read: " + String(bytesRead));
+  }
 }
 
 void motorForw(int m, int duty) {
